@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EnE Cosmetics Manager</title>
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: sans-serif; margin: 0; padding: 12px; background: #f9f9f9; padding-bottom: 90px; }
+  h1, h2 { color: #b145d2; text-align: center; }
+  .card { background: white; padding: 15px; border-radius: 15px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); margin-bottom: 20px; }
+  .product { display: flex; align-items: center; padding: 10px 0; border-bottom: 1px solid #eee; }
+  .product img { width: 70px; height: 70px; object-fit: cover; border-radius: 10px; margin-right: 12px; background: #eee; border: 1px solid #eee; }
+  .product-info { flex: 1; }
+  .price-input { width: 55px; padding: 5px; border: 1px solid #ddd; border-radius: 5px; text-align: center; color: #b145d2; font-weight: bold; }
+  button { cursor: pointer; background: #b145d2; color: white; border: none; padding: 10px; border-radius: 8px; font-weight: bold; }
+  .floating-chat { position: fixed; bottom: 20px; right: 20px; background: #25D366; color: white; padding: 15px 20px; border-radius: 50px; text-decoration: none; font-weight: bold; box-shadow: 0 4px 10px rgba(0,0,0,0.2); }
+</style>
+</head>
+<body>
+<h1>EnE Cosmetics</h1>
+<div class="card">
+  <h2>Our Products</h2>
+  <div id="product-list"></div>
+</div>
+<div class="card">
+  <h2>🛒 Customer Cart</h2>
+  <div id="cart-items"></div>
+  <h3 style="text-align: right; color: #b145d2;">Total: GHS <span id="cart-total">0</span></h3>
+  <button onclick="submitOrder()" style="width: 100%; padding: 15px; font-size: 1.1rem;">Send Order via WhatsApp</button>
+</div>
+<a href="https://wa.me/233554780870" class="floating-chat" target="_blank">💬 Enquiries</a>
+
+<script>
+const initialData = [
+  {name:"Spray", cat:"Hair", price:45, img:"https://images.unsplash.com/photo-1527799822344-42ad8c04618e?w=200"},
+  {name:"Rollons", cat:"Body", price:25, img:"https://images.unsplash.com/photo-1594125354977-18122f6ee3bb?w=200"},
+  {name:"Hair Relaxers", cat:"Hair", price:80, img:"https://images.unsplash.com/photo-1620331311520-246422ff82f9?w=200"},
+  {name:"Hair Foods", cat:"Hair", price:35, img:"https://images.unsplash.com/photo-1608248597279-f99d160bfcbc?w=200"},
+  {name:"Pomade Cream", cat:"Hair", price:30, img:"https://images.unsplash.com/photo-1552046122-03184de85e08?w=200"},
+  {name:"Pomade Lotion", cat:"Hair", price:45, img:"https://images.unsplash.com/photo-1620916566398-39f1143ab7be?w=200"},
+  {name:"Tunes", cat:"Hair", price:15, img:"https://images.unsplash.com/photo-1515377905703-c4788e51af15?w=200"},
+  {name:"Facial Creams", cat:"Skin", price:60, img:"https://images.unsplash.com/photo-1556228578-0d85b1a4d571?w=200"},
+  {name:"Body Oils", cat:"Body", price:70, img:"https://images.unsplash.com/photo-1617897903246-719242758050?w=200"},
+  {name:"Beauty Accessories", cat:"Accessories", price:25, img:"https://images.unsplash.com/photo-1522338242992-e1a54906a8da?w=200"},
+  {name:"Shower Gels", cat:"Body", price:55, img:"https://images.unsplash.com/photo-1607006344380-b6775a0824a7?w=200"}
+];
+
+let products = JSON.parse(localStorage.getItem('ene_data')) || initialData;
+let cart = [];
+
+function render() {
+  const container = document.getElementById("product-list");
+  container.innerHTML = "";
+  products.forEach((p, i) => {
+    container.innerHTML += `<div class="product">
+      <img src="${p.img}" onerror="this.src='https://via.placeholder.com/100?text=Product'">
+      <div class="product-info"><strong>${p.name}</strong><br><small>${p.cat}</small></div>
+      GHS <input type="number" class="price-input" value="${p.price}" onchange="updatePrice(${i}, this.value)">
+      <button onclick="addToCart(${i})" style="margin-left:10px;">Add</button>
+    </div>`;
+  });
+}
+
+function updatePrice(i, val) { 
+  products[i].price = val; 
+  localStorage.setItem('ene_data', JSON.stringify(products));
+}
+
+function addToCart(i) { 
+  cart.push(products[i]); 
+  updateCartUI(); 
+}
+
+function updateCartUI() {
+  const list = document.getElementById("cart-items");
+  let total = 0;
+  list.innerHTML = "";
+  cart.forEach(item => {
+    list.innerHTML += `<div style="display:flex; justify-content:space-between; padding:5px 0;"><span>${item.name}</span><span>GHS ${item.price}</span></div>`;
+    total += Number(item.price);
+  });
+  document.getElementById("cart-total").innerText = total;
+}
+
+function submitOrder() {
+  if(cart.length === 0) return alert("Cart is empty!");
+  const orderList = cart.map(i => i.name).join(", ");
+  const total = document.getElementById("cart-total").innerText;
+  const msg = encodeURIComponent(`New Order:\nItems: ${orderList}\nTotal: GHS ${total}`);
+  window.open(`https://wa.me/233554780870?text=${msg}`);
+}
+
+render();
+</script>
+</body>
+  </html>
+  
